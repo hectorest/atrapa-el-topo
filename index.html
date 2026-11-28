@@ -404,6 +404,14 @@ body.xm{
   --lift:0 .6vmin 0 var(--wood-3),0 1.4vmin 2vmin rgba(0,0,0,.3),inset 0 .3vmin 0 rgba(255,255,255,.7);
   background:linear-gradient(#bcd8f2,#eaf5ff);
 }
+body.bg{
+  --cream:#fff7ea; --cream-2:#ecdcc8; --ink:#14214a;
+  --wood-1:#2a66c4; --wood-2:#11408f; --wood-3:#071f4d;
+  --leaf-1:#e04a86; --leaf-2:#a8124f; --leaf-3:#5c0628;
+  --sun-1:#ffe27a; --sun-2:#ffc21f; --sun-3:#7a5400; --berry:#a8124f; --text:#14214a;
+  --lift:0 .6vmin 0 var(--wood-3),0 1.4vmin 2vmin rgba(0,0,0,.35),inset 0 .3vmin 0 rgba(255,255,255,.55);
+  background:linear-gradient(90deg,#11408f 0 50%,#8d0d42 50% 100%);
+}
 body.vox{
   --font:"Pixelify Sans","Courier New",monospace;
   --cream:#c6c6c6; --cream-2:#b2b2b2; --ink:#1d1d1d;
@@ -11593,7 +11601,7 @@ const SELF_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;   //
    Vacías, el juego funciona igual: el ranking queda solo en este dispositivo.
    ============================================================ */
 /* Versión del juego: súbela en cada publicación (se muestra en el título, en Ajustes y en la TV). */
-const GAME_VERSION = { v: "1.26.0", date: "31 oct 2026" };   // y la misma versión en version.json (es lo que consulta el aviso de actualización)
+const GAME_VERSION = { v: "1.27.0", date: "28 nov 2026" };   // y la misma versión en version.json (es lo que consulta el aviso de actualización)
 const ONLINE = {
   publicUrl:   "https://hectorest.github.io/atrapa-el-topo/",   // URL pública del juego, p. ej. "https://tuusuario.github.io/atrapa-el-topo/" (la usa el QR)
   supabaseUrl: "https://sjnoxzmwyjvnywaflddk.supabase.co",   // p. ej. "https://abcdxyz.supabase.co"
@@ -11685,7 +11693,7 @@ const CONFIG = {
    ============================================================ */
 /* El estilo «Criaturas» está terminado pero oculto del selector. Para volver a mostrarlo: SHOW_CREATURES = true */
 const SHOW_CREATURES = false;
-const berry = () => document.body.classList.contains("adv") ? "🫐" : document.body.classList.contains("hw") ? "🎃" : document.body.classList.contains("xm") ? "🎁" : "🥕";   // la «cosecha» en el estilo Criaturas son bayas
+const berry = () => document.body.classList.contains("adv") ? "🫐" : document.body.classList.contains("hw") ? "🎃" : document.body.classList.contains("xm") ? "🎁" : document.body.classList.contains("bg") ? "⚽" : "🥕";   // la «cosecha» en el estilo Criaturas son bayas
 const rand = (min, max) => Math.random() * (max - min) + min;
 const randInt = (min, max) => Math.floor(rand(min, max + 1));
 
@@ -12273,8 +12281,8 @@ const SETTINGS_SCHEMA = [
   { key: "graceMs", label: "Tolerancia de retraso (ms)", min: 0, max: 400, step: 20,
     get: () => CONFIG.graceMs, set: v => CONFIG.graceMs = v },
   { key: "view", type: "select", label: "Estilo visual", showLabel: true,
-    options: [{ value: "2d", label: "2D" }, { value: "3d", label: "3D" }, { value: "voxel", label: "Bloques" }, { value: "halloween", label: "Halloween 🎃" }, { value: "navidad", label: "Navidad 🎄" }, ...(SHOW_CREATURES ? [{ value: "aventura", label: "Criaturas" }] : []), { value: "ar", label: "AR" }],
-    get: () => CONFIG.view, set: v => { if (["2d", "3d", "voxel", "halloween", "navidad", "aventura", "ar"].includes(v)) CONFIG.view = (v === "aventura" && !SHOW_CREATURES) ? "3d" : v; } },
+    options: [{ value: "2d", label: "2D" }, { value: "3d", label: "3D" }, { value: "voxel", label: "Bloques" }, { value: "halloween", label: "Halloween 🎃" }, { value: "navidad", label: "Navidad 🎄" }, { value: "blaugrana", label: "Blaugrana ⚽" }, ...(SHOW_CREATURES ? [{ value: "aventura", label: "Criaturas" }] : []), { value: "ar", label: "AR" }],
+    get: () => CONFIG.view, set: v => { if (["2d", "3d", "voxel", "halloween", "navidad", "blaugrana", "aventura", "ar"].includes(v)) CONFIG.view = (v === "aventura" && !SHOW_CREATURES) ? "3d" : v; } },
   { key: "countdownSec", label: "Cuenta atrás inicial (s, 0 = sin)", min: 0, max: 10, step: 1,
     get: () => CONFIG.countdownSec, set: v => CONFIG.countdownSec = v },
   { key: "arScale", label: "AR: tamaño del tablero", min: 0.5, max: 1.6, step: 0.1,
@@ -13332,10 +13340,10 @@ const ThreeViewPlugin = {
     // El tema «Bloques» de la interfaz (marcos de piedra, letra pixelada) se aplica aunque el 3D no cargue
     const syncTheme = () => {
       document.body.classList.toggle("vox", CONFIG.view === "voxel");
-      const hwn = CONFIG.view === "halloween", xmn = CONFIG.view === "navidad"; document.body.classList.toggle("hw", hwn); document.body.classList.toggle("xm", xmn);
+      const hwn = CONFIG.view === "halloween", xmn = CONFIG.view === "navidad", bgn = CONFIG.view === "blaugrana"; document.body.classList.toggle("hw", hwn); document.body.classList.toggle("xm", xmn); document.body.classList.toggle("bg", bgn);
       const adv = CONFIG.view === "aventura"; document.body.classList.toggle("adv", adv);
       const ic = document.querySelector("#harvest .ic"), lb = document.querySelector("#harvest .lb");
-      if (ic) ic.textContent = adv ? "🫐" : hwn ? "🎃" : xmn ? "🎁" : "🥕"; if (lb) lb.textContent = adv ? " Bayas" : hwn ? " Calabazas" : xmn ? " Regalos" : " Cosecha";
+      if (ic) ic.textContent = adv ? "🫐" : hwn ? "🎃" : xmn ? "🎁" : bgn ? "⚽" : "🥕"; if (lb) lb.textContent = adv ? " Bayas" : hwn ? " Calabazas" : xmn ? " Regalos" : bgn ? " Balones" : " Cosecha";
     };
     bus.on("settings:change", syncTheme); syncTheme();
     if (typeof THREE === "undefined") { game.view3d = false; return; }
@@ -13423,7 +13431,7 @@ const ThreeViewPlugin = {
     const baseLight = { hi: 0.85, si: 0.75 };
     let lightK = 1;
     const applyTheme = () => {
-      const p = CONFIG.view === "navidad" ? { sky: 0xc6dcf2, hemi: 0xffffff, ground: 0xdfe8f4, hi: 0.95, si: 0.7, sun: 0xfff2d6 } : CONFIG.view === "halloween" ? { sky: 0x2b1a4a, hemi: 0xffe3c8, ground: 0x3d2a5c, hi: 0.9, si: 0.6, sun: 0xffb070 } : isDark() ? palette.night : CONFIG.view === "aventura" ? { sky: 0xa8dcff, hemi: 0xffffff, ground: 0x4fae7a, hi: 0.9, si: 0.7, sun: 0xfff6dc } : palette.day;
+      const p = CONFIG.view === "blaugrana" ? { sky: 0x9cc7f2, hemi: 0xffffff, ground: 0x8fb88f, hi: 0.95, si: 0.7, sun: 0xfff6e0 } : CONFIG.view === "navidad" ? { sky: 0xc6dcf2, hemi: 0xffffff, ground: 0xdfe8f4, hi: 0.95, si: 0.7, sun: 0xfff2d6 } : CONFIG.view === "halloween" ? { sky: 0x2b1a4a, hemi: 0xffe3c8, ground: 0x3d2a5c, hi: 0.9, si: 0.6, sun: 0xffb070 } : isDark() ? palette.night : CONFIG.view === "aventura" ? { sky: 0xa8dcff, hemi: 0xffffff, ground: 0x4fae7a, hi: 0.9, si: 0.7, sun: 0xfff6dc } : palette.day;
       scene.background = new THREE.Color(p.sky);
       scene.fog = new THREE.Fog(p.sky, 38, 80);
       hemi.groundColor.set(p.ground); hemi.intensity = p.hi; baseLight.hi = p.hi;
@@ -13531,6 +13539,60 @@ const ThreeViewPlugin = {
       return h;
     };
     const buildPupX = () => { const p = buildPupS(); p.inner.add(santaHat(0.85)); return p; };
+    /* Blaugrana: balones como cultivo, focos de estadio, conos, banderines de córner, porterías y confeti azulgrana */
+    const pitchTex = canvasTex(256, 256, (c, w, h) => {
+      c.fillStyle = "#3d9a3a"; c.fillRect(0, 0, w, h); c.fillStyle = "#4bae45"; c.fillRect(0, 0, w, h / 2);
+      for (let i = 0; i < 1500; i++) { c.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.07)" : "rgba(0,50,0,.12)"; c.fillRect(Math.random() * w, Math.random() * h, 2, 3); }
+    }, [9, 9]);
+    const buildCropB = () => {
+      const k = buildCropS(), dk = mat(0x1b1b1b);
+      k.carrotMat.color.set(0xffffff);
+      [[0, 0.95, 0], [0.85, 0.25, 0.35], [-0.85, 0.25, 0.35], [0, 0.25, 0.92], [0.5, -0.2, -0.75], [-0.5, -0.2, -0.75]].forEach(([x, y, z]) => k.carrot.add(mesh(G.octa, dk, x, y, z, 0.3, 0.3, 0.3)));
+      return k;
+    };
+    const addTreeB = (x, z, s) => {                       // torre de focos
+      const t = new THREE.Group(), steel = mat(0x9aa3ad), lamp = new THREE.MeshBasicMaterial({ color: 0xfff6cc });
+      t.add(mesh(G.cyl, steel, 0, 1.6 * s, 0, 0.08 * s, 3.2 * s, 0.08 * s), mesh(G.box, steel, 0, 3.25 * s, 0, 1.1 * s, 0.7 * s, 0.12 * s));
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) t.add(mesh(G.box, lamp, (i - 1) * 0.34 * s, (3.1 + j * 0.3) * s, 0.07 * s, 0.26 * s, 0.22 * s, 0.03 * s));
+      t.position.set(x, -0.4, z); t.lookAt(0, -0.4, 0); fixed.add(t);
+    };
+    const addBushB = (x, z, s) => {                       // balón suelto
+      const g = new THREE.Group(), dk = mat(0x1b1b1b);
+      g.add(mesh(G.sphere, mat(0xffffff), 0, 0.3 * s, 0, 0.3 * s, 0.3 * s, 0.3 * s));
+      [[0, 0.58, 0], [0.26, 0.38, 0.1], [-0.26, 0.38, 0.1], [0, 0.38, 0.27], [0.1, 0.12, -0.25]].forEach(([a, b, c]) => g.add(mesh(G.octa, dk, a * s, b * s, c * s, 0.09 * s, 0.09 * s, 0.09 * s)));
+      g.position.set(x, -0.4, z); g.rotation.y = rng() * 6; fixed.add(g);
+    };
+    const addRockB = (x, z, s) => {                       // cono de entrenamiento
+      const g = new THREE.Group();
+      g.add(mesh(G.cone, mat(0xff7a1a), 0, 0.3 * s, 0, 0.22 * s, 0.6 * s, 0.22 * s), mesh(G.cyl, mat(0xffffff), 0, 0.33 * s, 0, 0.14 * s, 0.07 * s, 0.14 * s), mesh(G.box, mat(0xff7a1a), 0, 0.02, 0, 0.5 * s, 0.04, 0.5 * s));
+      g.position.set(x, -0.4, z); fixed.add(g);
+    };
+    const bgDecor = (fw, fd) => {
+      const hw = fw / 2, hd = fd / 2, wh = mat(0xffffff);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz], i) => {   // banderines de córner
+        const f = new THREE.Group();
+        f.add(mesh(G.cyl, wh, 0, 0.7, 0, 0.03, 1.4, 0.03), mesh(G.box, mat(i % 2 ? 0x11408f : 0xa8124f), 0.2, 1.22, 0, 0.38, 0.26, 0.02));
+        f.position.set(sx * (hw + 1.1), -0.4, sz * (hd + 1.1)); fixed.add(f);
+        hwFx.push(t => { f.children[1].rotation.y = Math.sin(t * 3 + i) * 0.35; });
+      });
+      [-1, 1].forEach(sx => {                               // porterías a los lados
+        const gl = new THREE.Group(), net = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
+        gl.add(mesh(G.box, wh, 0, 0.8, -1.4, 0.1, 1.6, 0.1), mesh(G.box, wh, 0, 0.8, 1.4, 0.1, 1.6, 0.1), mesh(G.box, wh, 0, 1.6, 0, 0.1, 0.1, 2.9));
+        gl.add(mesh(G.box, net, sx * 0.6, 0.8, 0, 0.02, 1.6, 2.8), mesh(G.box, net, sx * 0.3, 1.6, 0, 0.6, 0.02, 2.8));
+        gl.position.set(sx * (hw + 3.2), -0.4, 0); fixed.add(gl);
+      });
+      const N = 200, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), vel = [];   // confeti azulgrana
+      const R = Math.max(fw, fd) / 2 + 6, pal = [new THREE.Color(0x1f5fd0), new THREE.Color(0xc0145a), new THREE.Color(0xffd54a)];
+      for (let i = 0; i < N; i++) { pos[i * 3] = (rng() - 0.5) * 2 * R; pos[i * 3 + 1] = rng() * 10; pos[i * 3 + 2] = (rng() - 0.5) * 2 * R; const c = pal[i % 3]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; vel.push(0.5 + rng() * 0.7); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+      const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.14, vertexColors: true, fog: false })); pts.frustumCulled = false; fixed.add(pts);
+      let last = 0;
+      hwFx.push(t => {
+        const dt = Math.min(0.05, Math.max(0, t - last)); last = t;
+        for (let i = 0; i < N; i++) { pos[i * 3 + 1] -= vel[i] * dt * 1.5; pos[i * 3] += Math.sin(t * 2 + i) * dt * 0.6; if (pos[i * 3 + 1] < -0.4) pos[i * 3 + 1] = 10; }
+        geo.attributes.position.needsUpdate = true;
+      });
+    };
     const GIFT_C = [0xd6322a, 0x2f8a4a, 0x2f6fd6, 0xe0a020, 0x9a4ad6];
     const buildCropX = () => {
       const k = buildCropS();
@@ -13643,9 +13705,9 @@ const ThreeViewPlugin = {
     };
 
     /* Topo adulto: cuerpo, hocico, ojos, cejas, boca (varias), manos con garras */
-    const buildMoleS = (Z, X) => {
+    const buildMoleS = (Z, X, B) => {
       const g = new THREE.Group();
-      const body = buried(Z ? 0x7fa070 : 0x8b5e3c), light = buried(Z ? 0xb7c9a0 : 0xd9b896), pink = buried(Z ? 0x8a3a4a : 0xe46a8a), dark = mat(0x111111), white = mat(0xffffff);
+      const body = buried(Z ? 0x7fa070 : B ? 0x2a5db0 : 0x8b5e3c), light = buried(Z ? 0xb7c9a0 : 0xd9b896), pink = buried(Z ? 0x8a3a4a : 0xe46a8a), dark = mat(0x111111), white = mat(0xffffff);
       g.add(mesh(G.sphere, body, 0, 0.42, 0, 0.55, 0.63, 0.52));
       g.add(mesh(G.sphere, light, 0, 0.3, 0.46, 0.22, 0.17, 0.24));            // hocico
       g.add(mesh(G.sphere, pink, 0, 0.37, 0.66, 0.09, 0.08, 0.08));            // nariz
@@ -13682,6 +13744,7 @@ const ThreeViewPlugin = {
       });
       if (Z) zombify(g, eyeL, eyeR);
       if (X) g.add(santaHat(1));
+      if (B) g.add(mesh(G.cyl, mat(0xffffff), 0, 0.8, 0, 0.47, 0.1, 0.45), mesh(G.cyl, mat(0xa8124f), 0, 0.8, 0, 0.475, 0.035, 0.455));   // cinta de futbolista
       g.position.y = DOWN_Y; g.visible = false;
       return { g, body, mouths, browL, browR, eyes: [eyeL, eyeR] };
     };
@@ -13975,12 +14038,12 @@ const ThreeViewPlugin = {
       rows = CONFIG.rows; cols = CONFIG.cols; rng = makeRng(1234);
       const V = CONFIG.view === "voxel";
       builtView = CONFIG.view;
-      const A = CONFIG.view === "aventura", HWN = CONFIG.view === "halloween", NVN = CONFIG.view === "navidad";
+      const A = CONFIG.view === "aventura", HWN = CONFIG.view === "halloween", NVN = CONFIG.view === "navidad", BGN = CONFIG.view === "blaugrana";
       hwFx.length = 0;
-      const bd = NVN ? { mole: () => buildMoleS(false, true), pup: buildPupX, crop: buildCropX, trap: buildTrapS } : HWN ? { mole: () => buildMoleS(true), pup: buildPupH, crop: buildCropH, trap: buildTrapS } : V ? { mole: buildMoleV, pup: buildPupV, crop: buildCropV, trap: buildTrapV } : A ? { mole: buildMoleA, pup: buildPupA, crop: buildCropA, trap: buildTrapS } : { mole: buildMoleS, pup: buildPupS, crop: buildCropS, trap: buildTrapS };
-      const tree = V ? addTreeV : A ? addTreeA : HWN ? addTreeH : NVN ? addTreeX : addTree, bush = V ? addBushV : A ? addBushA : HWN ? addBushH : NVN ? addBushX : addBush, rock = V ? addRockV : HWN ? addRockH : NVN ? addRockX : addRock;
+      const bd = BGN ? { mole: () => buildMoleS(false, false, true), pup: buildPupS, crop: buildCropB, trap: buildTrapS } : NVN ? { mole: () => buildMoleS(false, true), pup: buildPupX, crop: buildCropX, trap: buildTrapS } : HWN ? { mole: () => buildMoleS(true), pup: buildPupH, crop: buildCropH, trap: buildTrapS } : V ? { mole: buildMoleV, pup: buildPupV, crop: buildCropV, trap: buildTrapV } : A ? { mole: buildMoleA, pup: buildPupA, crop: buildCropA, trap: buildTrapS } : { mole: buildMoleS, pup: buildPupS, crop: buildCropS, trap: buildTrapS };
+      const tree = V ? addTreeV : A ? addTreeA : HWN ? addTreeH : NVN ? addTreeX : BGN ? addTreeB : addTree, bush = V ? addBushV : A ? addBushA : HWN ? addBushH : NVN ? addBushX : BGN ? addBushB : addBush, rock = V ? addRockV : HWN ? addRockH : NVN ? addRockX : BGN ? addRockB : addRock;
       applyTheme();
-      ground.material.map = V ? vtex().grass : NVN ? snowTex : grassTex;
+      ground.material.map = V ? vtex().grass : NVN ? snowTex : BGN ? pitchTex : grassTex;
       if (V) vtex().grass.repeat.set(47, 47);
       ground.material.color.set(HWN ? 0x8f86b8 : 0xffffff);
       ground.material.needsUpdate = true;
@@ -13993,7 +14056,7 @@ const ThreeViewPlugin = {
       if (V) terrainVoxel(fw, fd); else {
       const soil = new THREE.Mesh(G.box, new THREE.MeshLambertMaterial({ map: soilTex, color: HWN ? 0x8c7a96 : NVN ? 0xa89890 : 0xffffff }));
       soil.scale.set(fw, 0.4, fd); soil.position.y = -0.2; soil.receiveShadow = true; stage.add(soil);
-      const wood = mat(A ? 0xf4f1e6 : HWN ? 0x3a2a3f : NVN ? 0xc8392f : 0x8a5a2b);
+      const wood = mat(A ? 0xf4f1e6 : HWN ? 0x3a2a3f : NVN ? 0xc8392f : BGN ? 0xa8124f : 0x8a5a2b);
       [[0, -fd / 2 - 0.12, fw + 0.5, 0.25], [0, fd / 2 + 0.12, fw + 0.5, 0.25]].forEach(([x, z, w, d]) => {
         const p = mesh(G.box, wood, x, 0.04, z, w, 0.34, d); p.receiveShadow = true; stage.add(p);
       });
@@ -14021,6 +14084,7 @@ const ThreeViewPlugin = {
       }
       if (HWN) hwDecor(fw, fd);
       if (NVN) xmDecor(fw, fd);
+      if (BGN) bgDecor(fw, fd);
       // Celdas: agujero, topo, cría, cultivo, trampa
       for (let i = 0; i < rows * cols; i++) {
         const r = Math.floor(i / cols), c = i % cols;
@@ -14336,6 +14400,7 @@ const ThreeViewPlugin = {
     const cBody = new THREE.Color(), cTmp = new THREE.Color();
     const BROWN = new THREE.Color(0x8b5e3c), ANGRY = new THREE.Color(0xb8452a), GREEN = new THREE.Color(0x2e9e4f);
     const TAN = new THREE.Color(0xc9a07a), TAN2 = new THREE.Color(0xd9803f), ICE = new THREE.Color(0x8fd3ff);
+    const B_BODY = new THREE.Color(0x2a5db0), B_ANGRY = new THREE.Color(0xb0104a), B_HIT = new THREE.Color(0xffd54a);
     const Z_BODY = new THREE.Color(0x7fa070), Z_ANGRY = new THREE.Color(0xb7c24a), Z_HIT = new THREE.Color(0xe6ff6a), Z_TAN = new THREE.Color(0x9dbb88);
     const A_BODY = new THREE.Color(0x47b3a3), A_ANGRY = new THREE.Color(0xe0525e), A_HIT = new THREE.Color(0xfff08a), A_TAN = new THREE.Color(0xb9a6f0), A_TAN2 = new THREE.Color(0x8f78e8);
     const approach = (cur, target, k) => cur + (target - cur) * k;
@@ -14347,9 +14412,9 @@ const ThreeViewPlugin = {
       m.g.visible = m.g.position.y > DOWN_Y + 0.05;
       if (!m.g.visible) return;
       // Color: marrón → rojizo con el enfado; verde si lo golpeas
-      const adv = CONFIG.view === "aventura", zom = CONFIG.view === "halloween";
-      cBody.copy(adv ? A_BODY : zom ? Z_BODY : BROWN).lerp(adv ? A_ANGRY : zom ? Z_ANGRY : ANGRY, clamp(mood / 4, 0, 1) * 0.85);
-      if (hit) cBody.copy(adv ? A_HIT : zom ? Z_HIT : GREEN);
+      const adv = CONFIG.view === "aventura", zom = CONFIG.view === "halloween", bgm = CONFIG.view === "blaugrana";
+      cBody.copy(adv ? A_BODY : zom ? Z_BODY : bgm ? B_BODY : BROWN).lerp(adv ? A_ANGRY : zom ? Z_ANGRY : bgm ? B_ANGRY : ANGRY, clamp(mood / 4, 0, 1) * 0.85);
+      if (hit) cBody.copy(adv ? A_HIT : zom ? Z_HIT : bgm ? B_HIT : GREEN);
       m.body.color.copy(cBody);
       // Movimiento: respira, se ríe al burlarse, se aplasta al golpearlo
       cell.hit = Math.max(0, cell.hit - dt * 4);
@@ -14410,8 +14475,8 @@ const ThreeViewPlugin = {
       k.carrot.visible = showCarrot;
       if (showCarrot) {
         const cs = clamp((grow - 0.3) / 0.7, 0, 1);
-        const pk = CONFIG.view === "halloween" || CONFIG.view === "navidad" ? 1.35 : 1;
-        k.carrot.scale.set((0.12 + 0.12 * cs) * pk, (0.08 + 0.1 * cs) * pk, (0.12 + 0.12 * cs) * pk);
+        const pk = CONFIG.view === "halloween" || CONFIG.view === "navidad" || CONFIG.view === "blaugrana" ? 1.35 : 1, py = CONFIG.view === "blaugrana" ? 1.35 : 1;
+        k.carrot.scale.set((0.12 + 0.12 * cs) * pk, (0.08 + 0.1 * cs) * pk * py, (0.12 + 0.12 * cs) * pk);
         k.carrot.position.y = 0.05 + 0.04 * cs;
       }
       const glow = ripe ? 0.25 + 0.2 * Math.sin(time * 6) : 0;
@@ -14478,7 +14543,7 @@ const ThreeViewPlugin = {
       if (bossRig && bossRig.v === CONFIG.view) return bossRig;
       if (bossRig) scene.remove(bossRig.root);
       const V = CONFIG.view === "voxel";
-      const mole = V ? buildMoleV() : CONFIG.view === "aventura" ? buildMoleA() : CONFIG.view === "halloween" ? buildMoleS(true) : CONFIG.view === "navidad" ? buildMoleS(false, true) : buildMoleS();
+      const mole = V ? buildMoleV() : CONFIG.view === "aventura" ? buildMoleA() : CONFIG.view === "halloween" ? buildMoleS(true) : CONFIG.view === "navidad" ? buildMoleS(false, true) : CONFIG.view === "blaugrana" ? buildMoleS(false, false, true) : buildMoleS();
       const gold = mat(0xffd54a, { emissive: 0x553300 });
       mole.g.add(mesh(G.box, gold, 0, 1.14, 0, 0.8, 0.16, 0.6));
       [-0.3, 0, 0.3].forEach(x => mole.g.add(mesh(G.box, gold, x, 1.32, 0, 0.14, 0.26, 0.14)));
@@ -14972,6 +15037,13 @@ const MusicPlugin = {
         bass: [1, 0, 3, 0, 1, 0, 3, 0, 2, 0, 3, 0, 1, 0, 3, 0], bt: "triangle", bv: 0.32, kick: [0, 8], hat: [0, 2, 4, 6, 8, 10, 12, 14], snare: [] },
       boss_x: { bpm: 148, prog: [[45, 1], [53, 0], [48, 0], [43, 0]], mel: mkMel(19, 72, MIN, 0.7), lead: "sawtooth", lv: 0.07, arp: false, bell: true,
         bass: [1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3], bt: "sawtooth", bv: 0.2, kick: [0, 4, 8, 12], hat: [2, 6, 10, 14], snare: [4, 12] },
+      // Blaugrana: himno de grada, pisotón-pisotón-palmada
+      menu_b: { bpm: 100, prog: [[43, 0], [48, 0], [50, 0], [43, 0]], mel: mkMel(57, 67, MAJ, 0.45), lead: "sawtooth", lv: 0.07, arp: false, bell: false,
+        bass: [1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0], bt: "triangle", bv: 0.3, kick: [0, 2, 8, 10], hat: [], snare: [4, 12] },
+      game_b: { bpm: 120, prog: [[43, 0], [48, 0], [50, 0], [43, 0]], mel: mkMel(93, 67, MAJ, 0.58), lead: "square", lv: 0.075, arp: false, bell: false,
+        bass: [1, 0, 3, 0, 2, 0, 3, 0, 1, 0, 3, 0, 2, 0, 3, 0], bt: "sawtooth", bv: 0.18, kick: [0, 2, 8, 10], hat: [2, 6, 10, 14], snare: [4, 12] },
+      boss_b: { bpm: 146, prog: [[40, 1], [48, 0], [50, 0], [43, 0]], mel: mkMel(27, 67, MIN, 0.7), lead: "sawtooth", lv: 0.07, arp: false, bell: false,
+        bass: [1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3], bt: "sawtooth", bv: 0.2, kick: [0, 2, 4, 8, 10, 12], hat: [2, 6, 10, 14], snare: [4, 12] },
       boss_h: { bpm: 144, prog: [[45, 1], [46, 0], [45, 1], [44, 0]], mel: mkMel(13, 69, SPK, 0.72), lead: "sawtooth", lv: 0.07, arp: false, bell: true,
         bass: [1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3, 1, 3], bt: "sawtooth", bv: 0.2, kick: [0, 4, 8, 12], hat: [2, 6, 10, 14], snare: [4, 12] }
     };
@@ -15015,7 +15087,7 @@ const MusicPlugin = {
       const mul = curKey && curKey.indexOf("game") === 0 ? 1 + Math.min(0.25, ((game.state.wave || 1) - 1) * 0.04) : 1;
       while (nextT < ac.currentTime + 0.3) {
         if (step === 0) {
-          const w0 = want(), w = w0 && CONFIG.view === "halloween" ? w0 + "_h" : w0 && CONFIG.view === "navidad" ? w0 + "_x" : w0;
+          const w0 = want(), w = w0 && CONFIG.view === "halloween" ? w0 + "_h" : w0 && CONFIG.view === "navidad" ? w0 + "_x" : w0 && CONFIG.view === "blaugrana" ? w0 + "_b" : w0;
           if (w !== curKey) { curKey = w; cur = w ? TR[w] : null; bar = 0; }
         }
         if (cur) play(step, nextT, bar);
@@ -16445,8 +16517,8 @@ const HuertoPlugin = {
        Bloques → cubos con texturas de píxeles · 3D y AR → formas redondeadas como el tablero 3D · 2D → dibujo plano tipo cómic.
        El mundo «por dentro» (colisiones, agujeros, árboles) es el mismo en los tres; solo cambia cómo se ve. */
     let ST = "voxel", builtST = null, styleGroup = null;
-    const styleOf = () => CONFIG.view === "voxel" ? "voxel" : CONFIG.view === "2d" ? "flat" : CONFIG.view === "halloween" ? "halloween" : CONFIG.view === "navidad" ? "navidad" : "smooth";
-    const SKIES = { voxel: 0x9fd3ff, smooth: 0xa9dcff, flat: 0xc4ecff, halloween: 0x2a1a4a, navidad: 0xbcd6ee };
+    const styleOf = () => CONFIG.view === "voxel" ? "voxel" : CONFIG.view === "2d" ? "flat" : CONFIG.view === "halloween" ? "halloween" : CONFIG.view === "navidad" ? "navidad" : CONFIG.view === "blaugrana" ? "blaugrana" : "smooth";
+    const SKIES = { voxel: 0x9fd3ff, smooth: 0xa9dcff, flat: 0xc4ecff, halloween: 0x2a1a4a, navidad: 0xbcd6ee, blaugrana: 0x8fc0f0 };
     const hwFxH = [];
     const SPH = new THREE.SphereGeometry(1, 16, 12), CYL = new THREE.CylinderGeometry(1, 1, 1, 12), CONE = new THREE.ConeGeometry(1, 1, 10),
       TOR = new THREE.TorusGeometry(1, 0.22, 8, 22), OCTA = new THREE.OctahedronGeometry(1),
@@ -16487,11 +16559,11 @@ const HuertoPlugin = {
 
     /* 3D y 2D: césped, surcos, valla de madera, pinos, cultivos y flores con formas redondeadas */
     const buildSmoothWorld = grp => {
-      const flat = ST === "flat", hwn = ST === "halloween", nvn = ST === "navidad", fw = F1 - F0 + 1, cx = F0 + fw / 2, white = MAT(0xffffff);
+      const flat = ST === "flat", hwn = ST === "halloween", nvn = ST === "navidad", bgn = ST === "blaugrana", fw = F1 - F0 + 1, cx = F0 + fw / 2, white = MAT(0xffffff);
       hwFxH.length = 0;
       const BASIC = c => new THREE.MeshBasicMaterial({ color: c });   // superficies grandes sin luz: mucho más ligeras
       const ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), flat ? BASIC(0x7fcf5c)
-        : new THREE.MeshLambertMaterial({ map: noiseTex(hwn ? "#4a4a72" : nvn ? "#e3ecf7" : "#5fae4f", nvn ? ["rgba(255,255,255,.7)", "rgba(150,185,230,.25)"] : hwn ? ["rgba(255,255,255,.06)", "rgba(20,0,40,.18)"] : ["rgba(255,255,255,.08)", "rgba(0,60,0,.12)"], 260) }));
+        : new THREE.MeshLambertMaterial({ map: bgn ? (() => { const t = noiseTex("#3d9a3a", ["rgba(255,255,255,.07)", "rgba(0,50,0,.12)"], 260); const x = t.image.getContext("2d"); x.fillStyle = "rgba(255,255,255,.12)"; x.fillRect(0, 0, 128, 64); t.needsUpdate = true; return t; })() : noiseTex(hwn ? "#4a4a72" : nvn ? "#e3ecf7" : "#5fae4f", nvn ? ["rgba(255,255,255,.7)", "rgba(150,185,230,.25)"] : hwn ? ["rgba(255,255,255,.06)", "rgba(20,0,40,.18)"] : ["rgba(255,255,255,.08)", "rgba(0,60,0,.12)"], 260) }));
       ground.rotation.x = -Math.PI / 2; ground.position.set(WX / 2, SURF, WZ / 2); grp.add(ground);
       const soilMat = flat ? BASIC(0x8f5d36) : new THREE.MeshLambertMaterial({ map: noiseTex(hwn ? "#5b4256" : nvn ? "#6a5a52" : "#7a5230", ["rgba(255,220,170,.09)", "rgba(40,20,0,.16)"], 6) });
       grp.add(put(BOX, soilMat, cx, SURF + 0.01, cx, fw, 0.04, fw));
@@ -16505,9 +16577,14 @@ const HuertoPlugin = {
             const ry = ((x * 7 + z * 3) % 10) / 10, gx = x + 0.5, gz = z + 0.5;
             gifts.push({ p: [gx, SURF + 0.2, gz], s: [0.34, 0.28, 0.34], r: [0, ry, 0], c: [0xd6322a, 0x2f8a4a, 0x2f6fd6, 0xe0a020, 0x9a4ad6][(x * 3 + z) % 5] });
             ribs.push({ p: [gx, SURF + 0.2, gz], s: [0.36, 0.3, 0.07], r: [0, ry, 0] }, { p: [gx, SURF + 0.2, gz], s: [0.07, 0.3, 0.36], r: [0, ry, 0] }, { p: [gx, SURF + 0.38, gz], s: [0.1, 0.07, 0.1], r: [0, ry, 0] });
-          } else if (hwn || Math.floor((z - F0) / 3) % 2 === 0) {
+          } else if (hwn || bgn || Math.floor((z - F0) / 3) % 2 === 0) {
+            if (bgn) {                                        // balón: esfera blanca con parches negros
+              lettuce.push({ p: [x + 0.5, SURF + 0.24, z + 0.5], s: [0.24, 0.24, 0.24] });
+              [[0, 0.24, 0], [0.2, 0.1, 0.12], [-0.2, 0.1, 0.12], [0, 0.1, -0.23], [0.13, -0.05, -0.18]].forEach(([a, b, c]) => lettuceTop.push({ p: [x + 0.5 + a, SURF + 0.24 + b, z + 0.5 + c], s: [0.075, 0.075, 0.075] }));
+            } else {
             lettuce.push({ p: [x + 0.5, SURF + 0.2, z + 0.5], s: [0.28, 0.16, 0.28] });
             lettuceTop.push({ p: [x + 0.5, SURF + 0.3, z + 0.5], s: [0.17, 0.1, 0.17] });
+            }
           } else {
             carrot.push({ p: [x + 0.5, SURF + 0.12, z + 0.5], s: [0.09, 0.06, 0.09] });
             for (let k = 0; k < 3; k++) { const a = k * 2.1 + x; leaves.push({ p: [x + 0.5 + Math.cos(a) * 0.05, SURF + 0.3, z + 0.5 + Math.sin(a) * 0.05], s: [0.035, 0.36, 0.035], r: [Math.sin(a) * 0.35, 0, -Math.cos(a) * 0.35] }); }
@@ -16515,7 +16592,7 @@ const HuertoPlugin = {
         }
       }
       grp.add(inst(BOX, flat ? BASIC(0x75492a) : MAT(0x6e4627), ridges), inst(BOX, flat ? BASIC(0xd9c495) : MAT(0xc8b48a), paths),
-        inst(SPL, MAT(hwn ? 0xff7a1a : flat ? 0x7fd65a : 0x6cbf46), lettuce), inst(SPL, MAT(hwn ? 0xff9a3a : flat ? 0xb8f08a : 0x9ddc6e), lettuceTop),
+        inst(SPL, MAT(hwn ? 0xff7a1a : bgn ? 0xffffff : flat ? 0x7fd65a : 0x6cbf46), lettuce), inst(SPL, MAT(hwn ? 0xff9a3a : bgn ? 0x1b1b1b : flat ? 0xb8f08a : 0x9ddc6e), lettuceTop),
         inst(SPL, MAT(0xff8a1f), carrot), inst(CNL, MAT(flat ? 0x55c23a : 0x4caf3a), leaves));
       if (nvn) grp.add(inst(BOX, white, gifts), inst(BOX, MAT(0xffd54a), ribs));
       holes.forEach(h => {                                 // agujeros: fondo oscuro con aro de tierra
@@ -16540,6 +16617,9 @@ const HuertoPlugin = {
         const caps = [], bulbs = [], bc = [0xff4a4a, 0xffe14a, 0x4ab0ff, 0xff8ad8];
         crowns.forEach((c, i) => { caps.push({ p: [c.p[0], c.p[1] + 0.42, c.p[2]], s: [c.s[0] * 0.72, 1.1, c.s[2] * 0.72], c: 0xffffff }); for (let b = 0; b < 4; b++) { const a = b * 1.6 + i; bulbs.push({ p: [c.p[0] + Math.cos(a) * c.s[0] * 0.36, c.p[1] - 0.35, c.p[2] + Math.sin(a) * c.s[0] * 0.36], s: [0.1, 0.1, 0.1], c: bc[(b + i) % 4] }); } });
         grp.add(inst(CONE, white, crowns), inst(CONE, white, caps), inst(SPL, new THREE.MeshBasicMaterial({ color: 0xffffff }), bulbs));
+      } else if (bgn) {                                     // torres de focos en vez de copas
+        const lamps = crowns.filter((c, i) => i % 3 === 0).map(c => ({ p: [c.p[0], c.p[1] + 1.2, c.p[2]], s: [2.2, 1.3, 0.25] }));
+        grp.add(inst(BOX, MAT(0x9aa3ad), lamps.map(l => ({ p: [l.p[0], l.p[1], l.p[2] + 0.15], s: [2.4, 1.5, 0.2] }))), inst(BOX, new THREE.MeshBasicMaterial({ color: 0xfff6cc }), lamps));
       } else if (!hwn) grp.add(inst(CONE, white, crowns));
       else {                                                // árboles secos: ramas desnudas
         const br = [];
@@ -16571,6 +16651,28 @@ const HuertoPlugin = {
         const flakes = new THREE.Points(fg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, fog: false })); flakes.frustumCulled = false; grp.add(flakes);
         let lt = 0;
         hwFxH.push(t => { const dt = Math.min(0.05, Math.max(0, t - lt)); lt = t; for (let i = 0; i < flk; i++) { fp[i * 3 + 1] -= (0.9 + (i % 5) * 0.25) * dt; fp[i * 3] += Math.sin(t * 0.7 + i) * dt * 0.35; if (fp[i * 3 + 1] < SURF) fp[i * 3 + 1] = SURF + 16; } fg.attributes.position.needsUpdate = true; });
+      } else if (bgn) {
+        const cones = [], balls = [];
+        for (let i = 0; i < 70; i++) {
+          const x = 1 + Math.floor(Math.random() * (WX - 2)), z = 1 + Math.floor(Math.random() * (WZ - 2));
+          if (x >= F0 - 1 && x <= F1 + 1 && z >= F0 - 1 && z <= F1 + 1) continue;
+          if (getB(x, SURF, z) !== AIR) continue;
+          if (i % 3) cones.push({ p: [x + 0.5, SURF + 0.25, z + 0.5], s: [0.2, 0.5, 0.2] }); else balls.push({ p: [x + 0.5, SURF + 0.22, z + 0.5], s: [0.22, 0.22, 0.22] });
+        }
+        grp.add(inst(CONE, MAT(0xff7a1a), cones), inst(SPH, white, balls));
+        const gw = MAT(0xffffff), goal = new THREE.Group();          // portería detrás del huerto
+        goal.add(put(BOX, gw, -3.6, 1.2, 0, 0.15, 2.4, 0.15), put(BOX, gw, 3.6, 1.2, 0, 0.15, 2.4, 0.15), put(BOX, gw, 0, 2.4, 0, 7.35, 0.15, 0.15));
+        goal.add(put(BOX, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.25 }), 0, 1.2, 1.2, 7.2, 2.4, 0.04));
+        goal.position.set(cx, SURF, F1 + 6); grp.add(goal);
+        const ban = new THREE.Group();                               // pancarta a rayas azulgrana
+        for (let i = 0; i < 10; i++) ban.add(put(BOX, MAT(i % 2 ? 0xa8124f : 0x11408f), -9 + i * 2, 0.6, 0, 2, 1.2, 0.1));
+        ban.position.set(cx, SURF, F1 + 9); grp.add(ban);
+        const N = 500, fp = new Float32Array(N * 3), fc = new Float32Array(N * 3), pal = [new THREE.Color(0x1f5fd0), new THREE.Color(0xc0145a), new THREE.Color(0xffd54a)];
+        for (let i = 0; i < N; i++) { fp[i * 3] = Math.random() * WX; fp[i * 3 + 1] = SURF + Math.random() * 14; fp[i * 3 + 2] = Math.random() * WZ; const c = pal[i % 3]; fc[i * 3] = c.r; fc[i * 3 + 1] = c.g; fc[i * 3 + 2] = c.b; }
+        const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.BufferAttribute(fp, 3)); fg.setAttribute("color", new THREE.BufferAttribute(fc, 3));
+        const conf = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.16, vertexColors: true, fog: false })); conf.frustumCulled = false; grp.add(conf);
+        let lt = 0;
+        hwFxH.push(t => { const dt = Math.min(0.05, Math.max(0, t - lt)); lt = t; for (let i = 0; i < N; i++) { fp[i * 3 + 1] -= (0.8 + (i % 4) * 0.3) * dt; fp[i * 3] += Math.sin(t * 2 + i) * dt * 0.5; if (fp[i * 3 + 1] < SURF) fp[i * 3 + 1] = SURF + 14; } fg.attributes.position.needsUpdate = true; });
       } else if (!hwn) grp.add(inst(CNL, MAT(0x3c8c28), stems), inst(SPL, white, flowers));
       else {
         const pk = [], pks = [], tomb = [], cap = [];
@@ -16619,7 +16721,7 @@ const HuertoPlugin = {
         eyes = [boxMesh(black, -0.13, 0.77, 0.26, 0.07, 0.07, 0.03), boxMesh(black, 0.13, 0.77, 0.26, 0.07, 0.07, 0.03)];
         dizzy = [boxMesh(black, -0.13, 0.77, 0.26, 0.12, 0.025, 0.03), boxMesh(black, 0.13, 0.77, 0.26, 0.12, 0.025, 0.03)];
       } else {
-        const zm = ST === "halloween", sn = ST === "navidad", body = m(zm ? 0x7fa070 : 0x8b5e3c), light = m(zm ? 0xb7c9a0 : 0xd9b896), pink = m(zm ? 0x8a3a4a : 0xe46a8a), white = m(0xffffff);
+        const zm = ST === "halloween", sn = ST === "navidad", bm = ST === "blaugrana", body = m(zm ? 0x7fa070 : bm ? 0x2a5db0 : 0x8b5e3c), light = m(zm ? 0xb7c9a0 : 0xd9b896), pink = m(zm ? 0x8a3a4a : 0xe46a8a), white = m(0xffffff);
         const main = put(SPH, body, 0, 0.47, 0, 0.42, 0.5, 0.4);
         inner.add(main, put(SPH, light, 0, 0.36, 0.33, 0.17, 0.13, 0.17), put(SPH, pink, 0, 0.42, 0.48, 0.07, 0.06, 0.06),
           put(SPH, light, -0.38, 0.27, 0.24, 0.12, 0.1, 0.11), put(SPH, light, 0.38, 0.27, 0.24, 0.12, 0.1, 0.11));
@@ -16629,6 +16731,7 @@ const HuertoPlugin = {
         eyes = [put(SPH, black, -0.15, 0.65, 0.34, 0.06, 0.07, 0.04), put(SPH, black, 0.15, 0.65, 0.34, 0.06, 0.07, 0.04)];
         inner.add(put(SPH, white, -0.135, 0.675, 0.375, 0.02, 0.02, 0.012), put(SPH, white, 0.165, 0.675, 0.375, 0.02, 0.02, 0.012));
         dizzy = [boxMesh(black, -0.15, 0.65, 0.36, 0.13, 0.025, 0.03), boxMesh(black, 0.15, 0.65, 0.36, 0.13, 0.025, 0.03)];
+        if (bm) inner.add(put(CYL, white, 0, 0.78, 0, 0.36, 0.08, 0.34), put(CYL, m(0xa8124f), 0, 0.78, 0, 0.365, 0.03, 0.345));   // cinta de futbolista
         if (sn) {                                                   // gorro de Papá Noel
           const cone = put(CONE, m(0xd6322a), 0.05, 1.18, 0, 0.23, 0.42, 0.21); cone.rotation.z = -0.4;
           inner.add(cone, put(CYL, white, 0, 0.94, 0, 0.27, 0.08, 0.25), put(SPH, white, 0.16, 1.37, 0, 0.06, 0.06, 0.06));
